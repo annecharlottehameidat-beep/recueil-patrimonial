@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Recueil Patrimonial — HK Avenir Immobilier</title>
+<style>
+  :root {
+    --blue: #1F3864;
+    --blue-mid: #2E5FA3;
+    --blue-light: #EFF6FF;
+    --blue-border: #BFDBFE;
+    --accent: #C8A951;
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-400: #9CA3AF;
+    --gray-600: #4B5563;
+    --gray-800: #1F2937;
+    --red: #DC2626;
+    --red-light: #FEE2E2;
+    --green: #16A34A;
+    --green-light: #DCFCE7;
+    --orange: #D97706;
+    --orange-light: #FEF3C7;
+    --white: #FFFFFF;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.05);
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 15px; color: var(--gray-800); background: var(--gray-50); min-height: 100vh; }
+
+  /* Layout */
+  .app-shell { display: flex; min-height: 100vh; }
+  .sidebar { width: 220px; min-height: 100vh; background: var(--blue); padding: 0; flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .sidebar-logo { padding: 1.5rem 1.25rem 1rem; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .sidebar-logo h1 { font-size: 14px; font-weight: 600; color: white; line-height: 1.3; }
+  .sidebar-logo p { font-size: 11px; color: rgba(255,255,255,.5); margin-top: 2px; }
+  .sidebar-nav { padding: 1rem 0; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 1.25rem; font-size: 13px; color: rgba(255,255,255,.6); cursor: pointer; border-left: 3px solid transparent; transition: all .15s; }
+  .nav-item:hover { background: rgba(255,255,255,.07); color: rgba(255,255,255,.9); }
+  .nav-item.active { background: rgba(255,255,255,.1); color: white; border-left-color: var(--accent); font-weight: 500; }
+  .nav-item.done { color: rgba(255,255,255,.9); }
+  .nav-item.done .nav-check { color: #4ADE80; }
+  .nav-icon { width: 18px; text-align: center; font-size: 14px; }
+  .nav-check { margin-left: auto; font-size: 12px; }
+  .sidebar-footer { padding: 1rem 1.25rem; border-top: 1px solid rgba(255,255,255,.1); margin-top: auto; }
+  .sidebar-footer p { font-size: 11px; color: rgba(255,255,255,.35); line-height: 1.5; }
+
+  /* Main */
+  .main { flex: 1; padding: 2rem; max-width: 760px; }
+  .section-header { margin-bottom: 1.75rem; }
+  .section-header h2 { font-size: 22px; font-weight: 600; color: var(--blue); }
+  .section-header p { font-size: 14px; color: var(--gray-600); margin-top: 4px; }
+
+  /* Cards */
+  .card { background: white; border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--gray-800); margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+
+  /* Forms */
+  .field { margin-bottom: 1rem; }
+  .field label { display: block; font-size: 12px; font-weight: 500; color: var(--gray-600); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .03em; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 9px 12px; font-size: 14px;
+    border: 1px solid var(--gray-200); border-radius: var(--radius);
+    background: white; color: var(--gray-800);
+    transition: border-color .15s, box-shadow .15s;
+    -webkit-appearance: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: var(--blue-mid);
+    box-shadow: 0 0 0 3px rgba(46,95,163,.1);
+  }
+  .field textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+  .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%239CA3AF' d='M1 1l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 32px; }
+  .field .hint { font-size: 11px; color: var(--gray-400); margin-top: 4px; }
+  .field .opt { font-size: 10px; background: var(--gray-100); color: var(--gray-400); padding: 1px 6px; border-radius: 10px; margin-left: 6px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  /* Buttons */
+  .btn { padding: 9px 18px; font-size: 14px; font-weight: 500; border-radius: var(--radius); cursor: pointer; transition: all .15s; border: 1px solid var(--gray-200); background: white; color: var(--gray-800); }
+  .btn:hover { background: var(--gray-50); }
+  .btn-primary { background: var(--blue-mid); color: white; border-color: var(--blue-mid); }
+  .btn-primary:hover { background: var(--blue); border-color: var(--blue); }
+  .btn-success { background: var(--green); color: white; border-color: var(--green); }
+  .btn-success:hover { background: #15803D; }
+  .btn-danger-ghost { background: none; border: none; color: var(--red); font-size: 12px; cursor: pointer; padding: 4px 8px; border-radius: var(--radius); }
+  .btn-danger-ghost:hover { background: var(--red-light); }
+  .btn-add-item { width: 100%; padding: 10px; font-size: 13px; color: var(--blue-mid); border: 1.5px dashed var(--blue-border); border-radius: var(--radius); background: var(--blue-light); cursor: pointer; margin-top: 4px; font-weight: 500; }
+  .btn-add-item:hover { background: #DBEAFE; }
+
+  /* Navigation */
+  .nav-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--gray-200); }
+  .nav-steps { font-size: 12px; color: var(--gray-400); }
+
+  /* Dynamic items */
+  .item-card { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1rem; margin-bottom: .75rem; }
+  .item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .75rem; }
+  .item-label { font-size: 13px; font-weight: 600; color: var(--blue-mid); }
+
+  /* KPI bar */
+  .kpi-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1rem; }
+  .kpi { background: var(--blue-light); border: 1px solid var(--blue-border); border-radius: var(--radius); padding: .75rem 1rem; }
+  .kpi-val { font-size: 20px; font-weight: 700; color: var(--blue); }
+  .kpi-label { font-size: 11px; color: var(--gray-600); margin-top: 2px; }
+  .kpi.danger { background: var(--red-light); border-color: #FECACA; }
+  .kpi.danger .kpi-val { color: var(--red); }
+  .kpi.ok { background: var(--green-light); border-color: #BBF7D0; }
+  .kpi.ok .kpi-val { color: var(--green); }
+
+  /* Checkboxes */
+  .checkbox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .checkbox-item { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; padding: 8px 10px; border: 1px solid var(--gray-200); border-radius: var(--radius); background: white; }
+  .checkbox-item:hover { border-color: var(--blue-border); background: var(--blue-light); }
+  .checkbox-item input { width: 15px; height: 15px; accent-color: var(--blue-mid); flex-shrink: 0; }
+  .checkbox-item.checked { border-color: var(--blue-mid); background: var(--blue-light); }
+
+  /* Export */
+  .output-box { background: var(--gray-800); border-radius: var(--radius-lg); padding: 1.25rem; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; color: #E5E7EB; white-space: pre-wrap; line-height: 1.7; max-height: 420px; overflow-y: auto; }
+  .copy-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 3px 8px; border-radius: 20px; font-weight: 500; }
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-orange { background: var(--orange-light); color: var(--orange); }
+
+  /* Alert */
+  .alert { padding: .875rem 1rem; border-radius: var(--radius); border-left: 3px solid; margin-bottom: 1rem; font-size: 13px; line-height: 1.6; }
+  .alert-info { background: var(--blue-light); border-color: var(--blue-mid); color: #1E40AF; }
+  .alert-warn { background: var(--orange-light); border-color: var(--orange); color: #92400E; }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--gray-200); margin: 1.25rem 0; }
+  .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--gray-400); margin-bottom: .75rem; }
+
+  /* Mobile */
+  @media (max-width: 700px) {
+    .sidebar { display: none; }
+    .main { padding: 1rem; }
+    .row2, .row3 { grid-template-columns: 1fr; }
+    .kpi-bar { grid-template-columns: 1fr 1fr; }
+    .checkbox-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>HK Avenir Immobilier</h1>
+    <p>Recueil patrimonial</p>
+  </div>
+  <nav class="sidebar-nav" id="sidebar-nav"></nav>
+  <div class="sidebar-footer">
+    <p>Données stockées localement.<br>Aucun serveur. RGPD compliant.</p>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main" id="main-content"></main>
+
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+const D = {
+  // Famille
+  civ1:'M', nom1:'', nais1:'', ville_nais1:'', tel1:'', email1:'',
+  adresse:'', cp:'', ville:'',
+  situation:'marie',
+  civ2:'Mme', nom2:'', nais2:'', ville_nais2:'', tel2:'', email2:'',
+  regime:'communaute_universelle', date_union:'',
+  enfants:[],
+  // Revenus
+  profession1:'', employeur1:'', statut1:'salarie', anciennete1:'',
+  salaire1:0, retraite1:0, foncier1:0, lmnp1:0, autres1:0,
+  profession2:'', employeur2:'', statut2:'salarie', anciennete2:'',
+  salaire2:0, retraite2:0, foncier2:0, lmnp2:0, autres2:0,
+  tmi:30, nb_parts:2, impot_brut:0, reductions:0, impot_net:0,
+  plafond_per1:0, plafond_per2:0, ps:0,
+  // Immo
+  biens:[],
+  // Financier
+  placements:[],
+  // Credits
+  credits:[],
+  // Prévoyance
+  fumeur1:'non', manuel1:'non', prev1:'',
+  fumeur2:'non', manuel2:'non', prev2:'',
+  pno:'',
+  // Objectifs
+  ret_age1:65, ret_age2:65, horizon:20,
+  objectifs:[], projets:'', notes:''
+};
+
+let currentStep = 0;
+
+const STEPS = [
+  { id:'famille',    icon:'👥', label:'Famille' },
+  { id:'revenus',    icon:'💶', label:'Revenus' },
+  { id:'immo',       icon:'🏠', label:'Immobilier' },
+  { id:'financier',  icon:'📈', label:'Financier' },
+  { id:'credits',    icon:'🏦', label:'Crédits' },
+  { id:'prevoyance', icon:'🛡️', label:'Prévoyance' },
+  { id:'objectifs',  icon:'🎯', label:'Objectifs' },
+  { id:'export',     icon:'📄', label:'Exporter' },
+];
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const num = v => parseFloat(v)||0;
+const fmt = v => Math.round(v).toLocaleString('fr-FR');
+const hasConjoint = () => !['celibataire','divorce','veuf'].includes(D.situation);
+
+function f(id, label, type='text', ph='', hint='', opt=false) {
+  const val = D[id]!==undefined ? D[id] : '';
+  return `<div class="field">
+    <label for="${id}">${label}${opt?`<span class="opt">optionnel</span>`:''}</label>
+    <input type="${type}" id="${id}" value="${val}" placeholder="${ph}"
+      oninput="D['${id}']=this.${type==='number'?'value':'value'}" />
+    ${hint?`<p class="hint">${hint}</p>`:''}
+  </div>`;
+}
+
+function sel(id, label, opts, hint='', opt=false) {
+  const cur = D[id]||'';
+  const os = opts.map(o=>`<option value="${o.v}" ${cur===o.v?'selected':''}>${o.l}</option>`).join('');
+  return `<div class="field">
+    <label for="${id}">${label}${opt?`<span class="opt">optionnel</span>`:''}</label>
+    <select id="${id}" onchange="D['${id}']=this.value;render()">${os}</select>
+    ${hint?`<p class="hint">${hint}</p>`:''}
+  </div>`;
+}
+
+function textarea(id, label, ph='', opt=false) {
+  return `<div class="field">
+    <label for="${id}">${label}${opt?`<span class="opt">optionnel</span>`:''}</label>
+    <textarea id="${id}" placeholder="${ph}" oninput="D['${id}']=this.value">${D[id]||''}</textarea>
+  </div>`;
+}
+
+// ─── SECTIONS ─────────────────────────────────────────────────────────────────
+
+function sectionFamille() {
+  const enf = D.enfants.map((e,i)=>`
+    <div class="item-card">
+      <div class="item-header">
+        <span class="item-label">Enfant / personne ${i+1}</span>
+        <button class="btn-danger-ghost" onclick="D.enfants.splice(${i},1);rerender('enf-list')">Retirer</button>
+      </div>
+      <div class="row3">
+        <div class="field"><label>Nom & prénom</label><input value="${e.nom}" oninput="D.enfants[${i}].nom=this.value" placeholder="BON Valentin"/></div>
+        <div class="field"><label>Date de naissance</label><input type="date" value="${e.nais}" oninput="D.enfants[${i}].nais=this.value"/></div>
+        <div class="field"><label>Lien</label><select onchange="D.enfants[${i}].lien=this.value">
+          <option value="enfant_d1" ${e.lien==='enfant_d1'?'selected':''}>Enfant décl. 1</option>
+          <option value="enfant_d2" ${e.lien==='enfant_d2'?'selected':''}>Enfant décl. 2</option>
+          <option value="commun" ${e.lien==='commun'?'selected':''}>Enfant commun</option>
+          <option value="autre" ${e.lien==='autre'?'selected':''}>Autre</option>
+        </select></div>
+      </div>
+    </div>`).join('');
+
+  return `
+  <div class="section-header"><h2>Situation familiale</h2><p>Identité et composition du foyer fiscal</p></div>
+
+  <div class="card">
+    <div class="card-title">Déclarant 1</div>
+    <div class="row2">
+      ${sel('civ1','Civilité',[{v:'M',l:'M.'},{v:'Mme',l:'Mme'},{v:'Dr',l:'Dr'},{v:'Me',l:'Me'}])}
+      ${f('nom1','Nom & prénom','text','DUPONT Jean')}
+    </div>
+    <div class="row3">
+      ${f('nais1','Date de naissance','date')}
+      ${f('ville_nais1','Ville de naissance','text','Paris')}
+      ${f('tel1','Téléphone','tel','06 00 00 00 00')}
+    </div>
+    ${f('email1','Email','email','jean@mail.fr')}
+  </div>
+
+  <div class="card">
+    <div class="card-title">Adresse du foyer</div>
+    ${f('adresse','Rue','text','25 rue Bougère')}
+    <div class="row2">
+      ${f('cp','Code postal','text','49000')}
+      ${f('ville','Ville','text','Angers')}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Situation matrimoniale</div>
+    ${sel('situation','Statut',[
+      {v:'marie',l:'Marié(e)'},
+      {v:'pacse',l:'Pacsé(e)'},
+      {v:'concubinage',l:'Concubinage / union libre'},
+      {v:'celibataire',l:'Célibataire'},
+      {v:'divorce',l:'Divorcé(e)'},
+      {v:'veuf',l:'Veuf / veuve'},
+    ])}
+    ${hasConjoint()?`
+    <div class="divider"></div>
+    <div class="section-label">Déclarant 2 / Conjoint</div>
+    <div class="row2">
+      ${sel('civ2','Civilité',[{v:'M',l:'M.'},{v:'Mme',l:'Mme'}])}
+      ${f('nom2','Nom & prénom','text','DUPONT Marie')}
+    </div>
+    <div class="row3">
+      ${f('nais2','Date de naissance','date')}
+      ${f('ville_nais2','Ville de naissance','text','')}
+      ${f('tel2','Téléphone','tel','')}
+    </div>
+    ${f('email2','Email','email','','')}
+    <div class="divider"></div>
+    ${sel('regime','Régime matrimonial',[
+      {v:'communaute_universelle',l:'Communauté universelle'},
+      {v:'communaute_reduite',l:'Communauté réduite aux acquêts'},
+      {v:'separation',l:'Séparation de biens'},
+      {v:'participation',l:'Participation aux acquêts'},
+    ],'',true)}
+    ${f('date_union',D.situation==='pacse'?'Date du PACS':'Date de mariage','date','','',true)}
+    `:''}
+  </div>
+
+  <div class="card">
+    <div class="card-title">Enfants & personnes rattachées</div>
+    <div id="enf-list">${enf||'<p style="font-size:13px;color:var(--gray-400);text-align:center;padding:8px 0">Aucun enfant ajouté</p>'}</div>
+    <button class="btn-add-item" onclick="D.enfants.push({nom:'',nais:'',lien:'enfant_d1'});rerender('enf-list')">+ Ajouter un enfant ou une personne rattachée</button>
+  </div>`;
+}
+
+function sectionRevenus() {
+  const rev1 = num(D.salaire1)+num(D.retraite1)+num(D.foncier1)+num(D.lmnp1)+num(D.autres1);
+  const rev2 = num(D.salaire2)+num(D.retraite2)+num(D.foncier2)+num(D.lmnp2)+num(D.autres2);
+  return `
+  <div class="section-header"><h2>Revenus & fiscalité</h2><p>Revenus annuels bruts et données fiscales du foyer</p></div>
+
+  <div class="card">
+    <div class="card-title">Déclarant 1 — ${D.nom1||'...'}</div>
+    <div class="row2">
+      ${f('profession1','Profession','text','Négociatrice immobilier')}
+      ${f('employeur1','Employeur','text','Immo de France','',true)}
+    </div>
+    <div class="row2">
+      ${sel('statut1','Statut',[{v:'salarie',l:'Salarié(e)'},{v:'tns',l:'TNS / Indépendant'},{v:'gerant',l:'Gérant(e)'},{v:'retraite',l:'Retraité(e)'},{v:'sans',l:'Sans activité'},{v:'intermittent',l:'Intermittent du spectacle'}])}
+      ${f('anciennete1','Depuis (année)','number','2004','',true)}
+    </div>
+    <div class="row3">
+      ${f('salaire1','Salaires bruts (€)','number','0')}
+      ${f('retraite1','Retraite / pensions (€)','number','0','',true)}
+      ${f('autres1','Autres revenus (€)','number','0','BNC, BIC, dividendes...',true)}
+    </div>
+    <div class="row2">
+      ${f('foncier1','Revenus fonciers bruts (€)','number','0','Locatif nu')}
+      ${f('lmnp1','Revenus meublés bruts (€)','number','0','LMNP / LMP')}
+    </div>
+    <p class="hint" style="text-align:right;font-size:12px;font-weight:500;color:var(--blue-mid)">Total estimé décl. 1 : ${fmt(rev1)} €</p>
+  </div>
+
+  ${hasConjoint()?`
+  <div class="card">
+    <div class="card-title">Déclarant 2 — ${D.nom2||'...'}</div>
+    <div class="row2">
+      ${f('profession2','Profession','text','')}
+      ${f('employeur2','Employeur','text','','',true)}
+    </div>
+    <div class="row2">
+      ${sel('statut2','Statut',[{v:'salarie',l:'Salarié(e)'},{v:'tns',l:'TNS / Indépendant'},{v:'gerant',l:'Gérant(e)'},{v:'retraite',l:'Retraité(e)'},{v:'sans',l:'Sans activité'},{v:'intermittent',l:'Intermittent du spectacle'}])}
+      ${f('anciennete2','Depuis (année)','number','','',true)}
+    </div>
+    <div class="row3">
+      ${f('salaire2','Salaires bruts (€)','number','0')}
+      ${f('retraite2','Retraite / pensions (€)','number','0','',true)}
+      ${f('autres2','Autres revenus (€)','number','0','',true)}
+    </div>
+    <div class="row2">
+      ${f('foncier2','Revenus fonciers bruts (€)','number','0')}
+      ${f('lmnp2','Revenus meublés bruts (€)','number','0')}
+    </div>
+    <p class="hint" style="text-align:right;font-size:12px;font-weight:500;color:var(--blue-mid)">Total estimé décl. 2 : ${fmt(rev2)} €</p>
+  </div>`:''}
+
+  <div class="card">
+    <div class="card-title">Fiscalité du foyer</div>
+    <div class="row3">
+      ${f('tmi','TMI (%)','number','30','Taux marginal d\'imposition')}
+      ${f('nb_parts','Parts fiscales','number','2')}
+      ${f('impot_net','Impôt net annuel (€)','number','0','Après réductions')}
+    </div>
+    <div class="row2">
+      ${f('reductions','Réductions d\'impôt (€)','number','0','Pinel, Malraux, Denormandie...',true)}
+      ${f('ps','Prélèvements sociaux (€)','number','0','',true)}
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">Plafonds PER (source : avis d'imposition)</div>
+    <div class="row2">
+      ${f('plafond_per1','Plafond PER déclarant 1 (€)','number','0','Ligne 6PS de l\'avis d\'imposition')}
+      ${hasConjoint()?f('plafond_per2','Plafond PER déclarant 2 (€)','number','0','Ligne 6QS de l\'avis d\'imposition'):''}
+    </div>
+  </div>`;
+}
+
+function sectionImmo() {
+  const total = D.biens.reduce((s,b)=>s+num(b.valeur),0);
+  const loyers = D.biens.reduce((s,b)=>s+num(b.loyers),0);
+  const items = D.biens.map((b,i)=>`
+    <div class="item-card">
+      <div class="item-header">
+        <span class="item-label">${b.type?b.type.charAt(0).toUpperCase()+b.type.slice(1):'Bien'} ${i+1}${b.ville?' — '+b.ville:''}</span>
+        <button class="btn-danger-ghost" onclick="D.biens.splice(${i},1);rerender('biens-list')">Retirer</button>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Type</label><select onchange="D.biens[${i}].type=this.value;rerender('biens-list')">
+          ${['maison','appartement','parking','garage','commerce','terrain','autre'].map(t=>`<option value="${t}" ${b.type===t?'selected':''}>${t.charAt(0).toUpperCase()+t.slice(1)}</option>`).join('')}
+        </select></div>
+        <div class="field"><label>Usage</label><select onchange="D.biens[${i}].usage=this.value;rerender('biens-list')">
+          <option value="rp" ${b.usage==='rp'?'selected':''}>Résidence principale</option>
+          <option value="rs" ${b.usage==='rs'?'selected':''}>Résidence secondaire</option>
+          <option value="locatif_nu" ${b.usage==='locatif_nu'?'selected':''}>Locatif nu</option>
+          <option value="lmnp" ${b.usage==='lmnp'?'selected':''}>LMNP / meublé</option>
+          <option value="pinel" ${b.usage==='pinel'?'selected':''}>Pinel</option>
+          <option value="autre" ${b.usage==='autre'?'selected':''}>Autre</option>
+        </select></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label>Ville</label><input value="${b.ville||''}" oninput="D.biens[${i}].ville=this.value" placeholder="Angers"/></div>
+        <div class="field"><label>Surface (m²)</label><input type="number" value="${b.surface||''}" oninput="D.biens[${i}].surface=this.value"/></div>
+        <div class="field"><label>Détention</label><select onchange="D.biens[${i}].detention=this.value">
+          <option value="pp" ${b.detention==='pp'?'selected':''}>Pleine propriété</option>
+          <option value="sci" ${b.detention==='sci'?'selected':''}>Via SCI</option>
+          <option value="indivision" ${b.detention==='indivision'?'selected':''}>Indivision</option>
+          <option value="usufruit" ${b.detention==='usufruit'?'selected':''}>Usufruit</option>
+          <option value="np" ${b.detention==='np'?'selected':''}>Nue-propriété</option>
+        </select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Valeur estimée (€)</label><input type="number" value="${b.valeur||''}" oninput="D.biens[${i}].valeur=this.value;rerender('kpi-immo')" placeholder="200000"/></div>
+        <div class="field"><label>Prix d'acquisition (€)</label><input type="number" value="${b.acquisition||''}" oninput="D.biens[${i}].acquisition=this.value" placeholder="150000"/></div>
+      </div>
+      ${['locatif_nu','lmnp','pinel','rs'].includes(b.usage)?`
+      <div class="row3">
+        <div class="field"><label>Loyers annuels bruts (€)</label><input type="number" value="${b.loyers||''}" oninput="D.biens[${i}].loyers=this.value"/></div>
+        <div class="field"><label>Charges annuelles (€)</label><input type="number" value="${b.charges||''}" oninput="D.biens[${i}].charges=this.value"/></div>
+        <div class="field"><label>Taxe foncière (€/an)</label><input type="number" value="${b.tf||''}" oninput="D.biens[${i}].tf=this.value"/></div>
+      </div>`:''}
+      <div class="field"><label>Statut</label><select onchange="D.biens[${i}].statut=this.value">
+        <option value="actif" ${b.statut==='actif'?'selected':''}>Actif — en possession</option>
+        <option value="vente" ${b.statut==='vente'?'selected':''}>En cours de vente</option>
+        <option value="promesse" ${b.statut==='promesse'?'selected':''}>Compromis / promesse signé(e)</option>
+      </select></div>
+      ${b.detention==='sci'?`<div class="field"><label>Infos SCI <span class="opt">optionnel</span></label><input value="${b.sci_infos||''}" oninput="D.biens[${i}].sci_infos=this.value" placeholder="Nom SCI, % parts, IR ou IS..."/></div>`:''}
+    </div>`).join('');
+
+  return `
+  <div class="section-header"><h2>Patrimoine immobilier</h2><p>Tous les biens immobiliers détenus en propre ou via société</p></div>
+  <div class="kpi-bar" id="kpi-immo">
+    <div class="kpi"><div class="kpi-val">${fmt(total)} €</div><div class="kpi-label">Valeur totale estimée</div></div>
+    <div class="kpi"><div class="kpi-val">${D.biens.length}</div><div class="kpi-label">Bien(s) renseigné(s)</div></div>
+    <div class="kpi"><div class="kpi-val">${fmt(loyers)} €</div><div class="kpi-label">Loyers annuels bruts</div></div>
+  </div>
+  <div class="card">
+    <div id="biens-list">${items||'<p style="font-size:13px;color:var(--gray-400);text-align:center;padding:12px 0">Aucun bien ajouté</p>'}</div>
+    <button class="btn-add-item" onclick="D.biens.push({type:'maison',usage:'rp',valeur:'',acquisition:'',loyers:'',detention:'pp',statut:'actif'});rerender('biens-list')">+ Ajouter un bien immobilier</button>
+  </div>`;
+}
+
+function sectionFinancier() {
+  const total = D.placements.reduce((s,p)=>s+num(p.valeur),0);
+  const items = D.placements.map((p,i)=>`
+    <div class="item-card">
+      <div class="item-header">
+        <span class="item-label">${p.type?p.type.toUpperCase():'Placement'} ${i+1}${p.etablissement?' — '+p.etablissement:''}</span>
+        <button class="btn-danger-ghost" onclick="D.placements.splice(${i},1);rerender('plac-list')">Retirer</button>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Type</label><select onchange="D.placements[${i}].type=this.value;rerender('plac-list')">
+          ${['av','per','pea','livret_a','ldds','lep','csl','cto','autre'].map(t=>`<option value="${t}" ${p.type===t?'selected':''}>${t.toUpperCase().replace('_',' ')}</option>`).join('')}
+        </select></div>
+        <div class="field"><label>Établissement</label><input value="${p.etablissement||''}" oninput="D.placements[${i}].etablissement=this.value" placeholder="Crédit Agricole, MMA..."/></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label>Valeur actuelle (€)</label><input type="number" value="${p.valeur||''}" oninput="D.placements[${i}].valeur=this.value;rerender('kpi-fin')"/></div>
+        <div class="field"><label>Date d'ouverture</label><input type="date" value="${p.ouverture||''}" oninput="D.placements[${i}].ouverture=this.value"/></div>
+        <div class="field"><label>Titulaire</label><select onchange="D.placements[${i}].titulaire=this.value">
+          <option value="d1" ${p.titulaire==='d1'?'selected':''}>Déclarant 1</option>
+          ${hasConjoint()?`<option value="d2" ${p.titulaire==='d2'?'selected':''}>Déclarant 2</option>`:''}
+          <option value="joint" ${p.titulaire==='joint'?'selected':''}>Joint</option>
+        </select></div>
+      </div>
+      ${p.type==='av'?`<div class="field"><label>Bénéficiaires désignés <span class="opt">optionnel</span></label><input value="${p.benef||''}" oninput="D.placements[${i}].benef=this.value" placeholder="Conjoint, enfants..."/></div>`:''}
+    </div>`).join('');
+
+  return `
+  <div class="section-header"><h2>Patrimoine financier</h2><p>Placements, épargne, assurances-vie, PEA, PER...</p></div>
+  <div class="kpi-bar" id="kpi-fin">
+    <div class="kpi"><div class="kpi-val">${fmt(total)} €</div><div class="kpi-label">Total financier</div></div>
+    <div class="kpi"><div class="kpi-val">${D.placements.length}</div><div class="kpi-label">Support(s)</div></div>
+    <div class="kpi"><div class="kpi-val">${total+D.biens.reduce((s,b)=>s+num(b.valeur),0)>0?Math.round(total/(total+D.biens.reduce((s,b)=>s+num(b.valeur),0))*100):0} %</div><div class="kpi-label">Part du patrimoine total</div></div>
+  </div>
+  <div class="card">
+    <div id="plac-list">${items||'<p style="font-size:13px;color:var(--gray-400);text-align:center;padding:12px 0">Aucun placement ajouté</p>'}</div>
+    <button class="btn-add-item" onclick="D.placements.push({type:'av',etablissement:'',valeur:'',titulaire:'d1'});rerender('plac-list')">+ Ajouter un placement</button>
+  </div>`;
+}
+
+function sectionCredits() {
+  const totalCRD = D.credits.reduce((s,c)=>s+num(c.crd),0);
+  const totalMens = D.credits.reduce((s,c)=>s+num(c.mensualite),0);
+  const rev = (num(D.salaire1)+num(D.salaire2)+num(D.foncier1)*0.7+num(D.foncier2)*0.7)/12;
+  const taux = rev>0 ? Math.round(totalMens/rev*100) : 0;
+  const tauxClass = taux>35?'danger':taux>25?'':'ok';
+
+  const items = D.credits.map((c,i)=>`
+    <div class="item-card">
+      <div class="item-header">
+        <span class="item-label">Crédit ${i+1}${c.bien?' — '+c.bien:''}</span>
+        <button class="btn-danger-ghost" onclick="D.credits.splice(${i},1);rerender('cred-list')">Retirer</button>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Type</label><select onchange="D.credits[${i}].type=this.value">
+          <option value="immo_rp" ${c.type==='immo_rp'?'selected':''}>Immobilier RP</option>
+          <option value="immo_loc" ${c.type==='immo_loc'?'selected':''}>Immobilier locatif</option>
+          <option value="conso" ${c.type==='conso'?'selected':''}>Consommation</option>
+          <option value="pro" ${c.type==='pro'?'selected':''}>Professionnel</option>
+        </select></div>
+        <div class="field"><label>Bien / objet du crédit</label><input value="${c.bien||''}" oninput="D.credits[${i}].bien=this.value" placeholder="RP, Pinel Antibes..."/></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label>Capital restant dû (€)</label><input type="number" value="${c.crd||''}" oninput="D.credits[${i}].crd=this.value;rerender('kpi-cred')"/></div>
+        <div class="field"><label>Mensualité (€)</label><input type="number" value="${c.mensualite||''}" oninput="D.credits[${i}].mensualite=this.value;rerender('kpi-cred')"/></div>
+        <div class="field"><label>Fin du crédit</label><input type="month" value="${c.fin||''}" oninput="D.credits[${i}].fin=this.value"/></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Taux (%)</label><input type="number" step="0.01" value="${c.taux||''}" oninput="D.credits[${i}].taux=this.value" placeholder="3.5"/></div>
+        <div class="field"><label>ADI <span class="opt">assurance emprunteur</span></label><input value="${c.adi||''}" oninput="D.credits[${i}].adi=this.value" placeholder="100% décès+PTIA+ITT"/></div>
+      </div>
+    </div>`).join('');
+
+  return `
+  <div class="section-header"><h2>Crédits en cours</h2><p>Tous les emprunts en cours, tous types confondus</p></div>
+  <div class="kpi-bar" id="kpi-cred">
+    <div class="kpi"><div class="kpi-val">${fmt(totalCRD)} €</div><div class="kpi-label">Capital restant dû total</div></div>
+    <div class="kpi"><div class="kpi-val">${fmt(totalMens)} €/mois</div><div class="kpi-label">Mensualités totales</div></div>
+    <div class="kpi ${tauxClass}"><div class="kpi-val">${taux} %</div><div class="kpi-label">Taux d'endettement (seuil 35 %)</div></div>
+  </div>
+  <div class="card">
+    <div id="cred-list">${items||'<p style="font-size:13px;color:var(--gray-400);text-align:center;padding:12px 0">Aucun crédit ajouté</p>'}</div>
+    <button class="btn-add-item" onclick="D.credits.push({type:'immo_loc',bien:'',crd:'',mensualite:''});rerender('cred-list')">+ Ajouter un crédit</button>
+  </div>`;
+}
+
+function sectionPrevoyance() {
+  return `
+  <div class="section-header"><h2>Prévoyance & assurances</h2><p>Couvertures décès, incapacité, invalidité et assurances des biens</p></div>
+  <div class="alert alert-warn">Sans contrat de prévoyance, un arrêt de travail prolongé ou un décès peut mettre en péril l'équilibre patrimonial du foyer. C'est souvent le point le plus négligé.</div>
+  <div class="card">
+    <div class="card-title">Déclarant 1 — ${D.nom1||'...'}</div>
+    <div class="row3">
+      ${sel('fumeur1','Fumeur',[{v:'non',l:'Non'},{v:'oui',l:'Oui'}])}
+      ${sel('manuel1','Travail manuel',[{v:'non',l:'Non'},{v:'oui',l:'Oui'}])}
+      ${sel('risque1','Travail à risque',[{v:'non',l:'Non'},{v:'oui',l:'Oui'}])}
+    </div>
+    ${textarea('prev1','Contrats de prévoyance en place','Prévoyance collective entreprise, assurance décès individuelle, garantie accidents...',true)}
+  </div>
+  ${hasConjoint()?`
+  <div class="card">
+    <div class="card-title">Déclarant 2 — ${D.nom2||'...'}</div>
+    <div class="row3">
+      ${sel('fumeur2','Fumeur',[{v:'non',l:'Non'},{v:'oui',l:'Oui'}])}
+      ${sel('manuel2','Travail manuel',[{v:'non',l:'Non'},{v:'oui',l:'Oui'}])}
+      ${sel('risque2','Travail à risque',[{v:'non',l:'Non'},{v:'oui',l:'Oui'}])}
+    </div>
+    ${textarea('prev2','Contrats de prévoyance en place','',true)}
+  </div>`:''}
+  <div class="card">
+    <div class="card-title">Assurances des biens <span style="font-size:12px;font-weight:400;color:var(--gray-400)">(optionnel)</span></div>
+    ${textarea('pno','PNO, multirisque habitation, assurance loyers impayés...','ex: PNO Groupama sur tous les biens locatifs — GLI sur Daumeray',true)}
+  </div>`;
+}
+
+function sectionObjectifs() {
+  const OBJ = ['Préparer la retraite','Diversifier le patrimoine','Réduire la fiscalité','Transmettre aux enfants','Générer des revenus complémentaires','Protéger le conjoint','Constituer un capital','Investir dans l\'immobilier'];
+  const checks = OBJ.map(o=>`
+    <label class="checkbox-item ${D.objectifs.includes(o)?'checked':''}">
+      <input type="checkbox" ${D.objectifs.includes(o)?'checked':''}
+        onchange="if(this.checked){D.objectifs.push('${o}')}else{D.objectifs=D.objectifs.filter(x=>x!=='${o}')};this.closest('label').classList.toggle('checked',this.checked)"/>
+      ${o}
+    </label>`).join('');
+
+  return `
+  <div class="section-header"><h2>Objectifs & projets</h2><p>Horizon, priorités et projets à court terme</p></div>
+  <div class="card">
+    <div class="card-title">Horizon & retraite</div>
+    <div class="row3">
+      ${f('ret_age1','Âge de retraite déclarant 1','number','65')}
+      ${hasConjoint()?f('ret_age2','Âge de retraite déclarant 2','number','65'):''}
+      ${f('horizon','Horizon d\'investissement (ans)','number','20')}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Objectifs prioritaires</div>
+    <div class="checkbox-grid">${checks}</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Projets & contexte</div>
+    ${textarea('projets','Projets à court terme (2 ans)','Vente d\'un bien, achat RP, départ en retraite, donation aux enfants...')}
+    ${textarea('notes','Contexte particulier & notes libres','Informations complémentaires, points de vigilance signalés par le client...',true)}
+  </div>`;
+}
+
+function sectionExport() {
+  return `
+  <div class="section-header"><h2>Générer le dossier</h2><p>Anonymisation automatique, prompt pour Claude et table de désanonymisation</p></div>
+  <div class="alert alert-info">
+    Les données nominatives sont remplacées par des <strong>tokens</strong> (ex : [CLIENT_1], [EMAIL_1]).
+    Claude utilisera ces tokens dans le document généré. Il vous suffira ensuite de faire
+    <strong>Ctrl+H</strong> dans Word pour les remplacer en une fois par les vraies valeurs.
+  </div>
+  <div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <button class="btn btn-success" style="padding:14px;font-size:14px" onclick="generateAll()">⚡ Générer le dossier complet</button>
+    <button class="btn" style="padding:14px;font-size:14px;border-color:var(--blue-mid);color:var(--blue-mid)" onclick="showStep(2)" id="btn-table" disabled>📋 Voir la table de substitution</button>
+  </div>
+
+  <!-- STEP 1 : prompt -->
+  <div id="step1" style="display:none;margin-top:1rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div>
+        <span class="badge badge-green">✓ Données anonymisées</span>
+        <span class="badge badge-orange" style="margin-left:6px">Étape 1 — Coller dans claude.ai</span>
+      </div>
+      <button class="btn btn-primary" id="copy-btn" onclick="copyText('_prompt','copy-btn')">Copier le prompt</button>
+    </div>
+    <div class="output-box" id="output-prompt"></div>
+  </div>
+
+  <!-- STEP 2 : table -->
+  <div id="step2" style="display:none;margin-top:1rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div>
+        <span class="badge badge-green">Étape 2 — Après génération par Claude</span>
+      </div>
+      <button class="btn btn-primary" id="copy-table-btn" onclick="copyText('_table','copy-table-btn')">Copier la table</button>
+    </div>
+    <div class="alert alert-info" style="margin-bottom:8px">
+      Dans le document Word produit par Claude : <strong>Ctrl+H → Rechercher/Remplacer</strong> chaque token par la vraie valeur ci-dessous.
+    </div>
+    <div class="output-box" id="output-table"></div>
+  </div>
+
+  <div id="step-tabs" style="display:none;margin-top:1rem">
+    <div style="display:flex;gap:8px">
+      <button class="btn" id="tab1" onclick="showStep(1)" style="font-size:13px">📄 Prompt (étape 1)</button>
+      <button class="btn" id="tab2" onclick="showStep(2)" style="font-size:13px">🔑 Table de substitution (étape 2)</button>
+    </div>
+  </div>`;
+}
+
+// ─── GENERATE ────────────────────────────────────────────────────────────────
+
+// Build token map : token → real value
+function buildTokens() {
+  const d = D;
+  const c = hasConjoint();
+  const t = {};
+
+  // Identité
+  t['[CLIENT_1]']   = (d.civ1?d.civ1+' ':'') + (d.nom1||'Client 1');
+  t['[NOM_1]']      = d.nom1 ? d.nom1.split(' ')[0] : 'Client 1';
+  t['[PRENOM_1]']   = d.nom1 ? d.nom1.split(' ').slice(1).join(' ') : '';
+  t['[TEL_1]']      = d.tel1 || 'NR';
+  t['[EMAIL_1]']    = d.email1 || 'NR';
+  t['[ADRESSE]']    = (d.adresse||'') + (d.cp?' '+d.cp:'') + (d.ville?' '+d.ville:'') || 'NR';
+
+  if(c) {
+    t['[CLIENT_2]'] = (d.civ2?d.civ2+' ':'') + (d.nom2||'Client 2');
+    t['[NOM_2]']    = d.nom2 ? d.nom2.split(' ')[0] : 'Client 2';
+    t['[PRENOM_2]'] = d.nom2 ? d.nom2.split(' ').slice(1).join(' ') : '';
+    t['[TEL_2]']    = d.tel2 || 'NR';
+    t['[EMAIL_2]']  = d.email2 || 'NR';
+  }
+
+  // Enfants
+  (d.enfants||[]).forEach((e,i)=>{
+    t[`[ENFANT_${i+1}]`] = e.nom || `Enfant ${i+1}`;
+  });
+
+  return t;
+}
+
+function applyTokens(tokens, text) {
+  // Replace real values with tokens in a text (for anonymization)
+  // We don't need this direction — tokens go into prompt directly
+  return text;
+}
+
+function generateAll() {
+  const d = D;
+  const c = hasConjoint();
+  const tokens = buildTokens();
+
+  const totalImmo = d.biens.reduce((s,b)=>s+num(b.valeur),0);
+  const totalFin  = d.placements.reduce((s,p)=>s+num(p.valeur),0);
+  const totalCRD  = d.credits.reduce((s,cr)=>s+num(cr.crd),0);
+  const totalMens = d.credits.reduce((s,cr)=>s+num(cr.mensualite),0);
+  const totalPat  = totalImmo+totalFin;
+  const pctImmo   = totalPat>0?Math.round(totalImmo/totalPat*100):0;
+
+  // ── PROMPT (tokens instead of real names) ──
+  const prompt = `# DOSSIER PATRIMONIAL ANONYMISÉ
+Généré le ${new Date().toLocaleDateString('fr-FR')} — HK Avenir Immobilier
+
+IMPORTANT : Ce dossier utilise des tokens de substitution entre crochets
+(ex : [CLIENT_1], [NOM_1]). Utilisez-les tels quels dans vos réponses —
+ils seront remplacés par les vraies valeurs dans le document final.
+
+══════════════════════════════════════
+SITUATION FAMILIALE
+══════════════════════════════════════
+Déclarant 1 : [CLIENT_1] — né(e) le ${d.nais1||'NR'} à ${d.ville_nais1||'NR'}
+  Profession : ${d.profession1||'NR'} — ${d.statut1||'NR'}${d.anciennete1?' depuis '+d.anciennete1:''}
+  Employeur : ${d.employeur1||'NR'}
+${c?`Déclarant 2 : [CLIENT_2] — né(e) le ${d.nais2||'NR'} à ${d.ville_nais2||'NR'}
+  Profession : ${d.profession2||'NR'} — ${d.statut2||'NR'}${d.anciennete2?' depuis '+d.anciennete2:''}
+  Employeur : ${d.employeur2||'NR'}
+Situation : ${d.situation} | Régime : ${d.regime||'NR'}${d.date_union?' | Depuis : '+d.date_union:''}
+`:`Situation : ${d.situation}
+`}${d.enfants.length?`Enfants / rattachés :
+${d.enfants.map((e,i)=>`  ${i+1}. [ENFANT_${i+1}] — ${e.nais||'NR'} — ${e.lien}`).join('\n')}`:'Aucun enfant renseigné'}
+
+══════════════════════════════════════
+REVENUS ANNUELS
+══════════════════════════════════════
+Déclarant 1 ([CLIENT_1]) :
+  Salaires bruts      : ${fmt(num(d.salaire1))} €
+  Retraite / pensions : ${fmt(num(d.retraite1))} €
+  Revenus fonciers    : ${fmt(num(d.foncier1))} €
+  Revenus meublés     : ${fmt(num(d.lmnp1))} €
+  Autres revenus      : ${fmt(num(d.autres1))} €
+${c?`Déclarant 2 ([CLIENT_2]) :
+  Salaires bruts      : ${fmt(num(d.salaire2))} €
+  Retraite / pensions : ${fmt(num(d.retraite2))} €
+  Revenus fonciers    : ${fmt(num(d.foncier2))} €
+  Revenus meublés     : ${fmt(num(d.lmnp2))} €
+  Autres revenus      : ${fmt(num(d.autres2))} €
+`:''}Fiscalité :
+  TMI                 : ${d.tmi} %
+  Nombre de parts     : ${d.nb_parts}
+  Impôt net annuel    : ${fmt(num(d.impot_net))} €
+  Réductions d'impôt  : ${fmt(num(d.reductions))} €
+  Prélèvements soc.   : ${fmt(num(d.ps))} €
+  Plafond PER [CLIENT_1] : ${fmt(num(d.plafond_per1))} €${c?`
+  Plafond PER [CLIENT_2] : ${fmt(num(d.plafond_per2))} €`:''}
+
+══════════════════════════════════════
+PATRIMOINE IMMOBILIER — Total : ${fmt(totalImmo)} €
+══════════════════════════════════════
+${d.biens.length?d.biens.map((b,i)=>{
+  const rdt = num(b.valeur)>0&&num(b.loyers)>0?(num(b.loyers)/num(b.valeur)*100).toFixed(2):'—';
+  return `Bien ${i+1} : ${b.type||'NR'} — ${b.ville||'NR'}
+  Usage       : ${b.usage||'NR'}
+  Détention   : ${b.detention||'NR'}${b.sci_infos?' ('+b.sci_infos+')':''}
+  Surface     : ${b.surface||'NR'} m²
+  Valeur est. : ${fmt(num(b.valeur))} €
+  Prix acq.   : ${fmt(num(b.acquisition))} €
+  ${num(b.loyers)?`Loyers      : ${fmt(num(b.loyers))} €/an
+  Charges     : ${fmt(num(b.charges))} €/an
+  Taxe fonc.  : ${fmt(num(b.tf))} €/an
+  Rendement   : ${rdt} % brut`:''}
+  Statut      : ${b.statut||'actif'}`;}).join('\n\n'):'Aucun bien renseigné'}
+
+══════════════════════════════════════
+PATRIMOINE FINANCIER — Total : ${fmt(totalFin)} €
+══════════════════════════════════════
+${d.placements.length?d.placements.map((p,i)=>{
+  const tit = p.titulaire==='d2'?'[CLIENT_2]':'[CLIENT_1]';
+  return `Placement ${i+1} : ${p.type.toUpperCase()} — ${p.etablissement||'NR'}
+  Valeur      : ${fmt(num(p.valeur))} €
+  Ouverture   : ${p.ouverture||'NR'}
+  Titulaire   : ${tit}${p.benef?`
+  Bénéfic.    : ${p.benef}`:''}`}).join('\n\n'):'Aucun placement renseigné'}
+
+══════════════════════════════════════
+SYNTHÈSE PATRIMONIALE
+══════════════════════════════════════
+Patrimoine total estimé : ${fmt(totalPat)} €
+  dont immobilier       : ${fmt(totalImmo)} € (${pctImmo} %)
+  dont financier        : ${fmt(totalFin)} € (${100-pctImmo} %)
+
+══════════════════════════════════════
+CRÉDITS EN COURS — CRD total : ${fmt(totalCRD)} €
+══════════════════════════════════════
+${d.credits.length?d.credits.map((cr,i)=>`Crédit ${i+1} : ${cr.type||'NR'} — ${cr.bien||'NR'}
+  CRD         : ${fmt(num(cr.crd))} €
+  Mensualité  : ${fmt(num(cr.mensualite))} €/mois
+  Fin         : ${cr.fin||'NR'}
+  Taux        : ${cr.taux||'NR'} %
+  ADI         : ${cr.adi||'NR'}`).join('\n\n'):'Aucun crédit renseigné'}
+Mensualités totales     : ${fmt(totalMens)} €/mois
+
+══════════════════════════════════════
+PRÉVOYANCE
+══════════════════════════════════════
+[CLIENT_1] :
+  Fumeur      : ${d.fumeur1} | Manuel : ${d.manuel1} | À risque : ${d.risque1||'non'}
+  Contrats    : ${d.prev1||'Aucun renseigné'}
+${c?`[CLIENT_2] :
+  Fumeur      : ${d.fumeur2} | Manuel : ${d.manuel2} | À risque : ${d.risque2||'non'}
+  Contrats    : ${d.prev2||'Aucun renseigné'}
+`:''}Assurances biens      : ${d.pno||'Non renseigné'}
+
+══════════════════════════════════════
+OBJECTIFS & PROJETS
+══════════════════════════════════════
+Retraite [CLIENT_1]    : ${d.ret_age1} ans${c?' | [CLIENT_2] : '+d.ret_age2+' ans':''}
+Horizon investissement : ${d.horizon} ans
+Objectifs prioritaires : ${d.objectifs.length?d.objectifs.join(', '):'Non renseignés'}
+Projets court terme    : ${d.projets||'Non renseignés'}
+Notes                  : ${d.notes||'Aucune'}
+
+══════════════════════════════════════
+INSTRUCTIONS POUR CLAUDE
+══════════════════════════════════════
+Sur la base de ce dossier, merci de produire une pré-étude patrimoniale complète.
+Utilise les tokens [CLIENT_1], [CLIENT_2], [ENFANT_X] dans tout le document
+pour désigner les personnes — ne les remplace pas par des noms fictifs.
+
+1. SYNTHÈSE DE LA SITUATION ACTUELLE
+   Patrimoine global, revenus, fiscalité, structure des actifs
+
+2. POINTS DE VIGILANCE
+   IFI (calculer l'assiette), succession (droits estimés par héritier),
+   retraite (perte de revenus estimée), concentration immobilière, prévoyance
+
+3. PRÉCONISATIONS CHIFFRÉES
+   a) Assurance-vie : économie fiscale vs compte classique, avantage successoral
+      (abattement 152 500 € / bénéficiaire), allocation suggérée
+   b) PER : plafonds disponibles, économie à TMI, projection capital retraite,
+      réponse à l'objection "on reçoit déjà des remboursements d'impôt"
+   c) PEA : avantage vs compte-titres sur l'horizon déclaré avec chiffres,
+      accès aux marchés mondiaux via ETF synthétiques
+
+4. CONCLUSION
+   Appel au bilan patrimonial complet (axes économique, fiscal, successoral, juridique)
+
+Ton : s'adresser directement aux clients ("Madame [CLIENT_1], Monsieur [CLIENT_2]"),
+factuel, professionnel, exemples chiffrés sur leurs données réelles.`;
+
+  // ── TABLE DE SUBSTITUTION ──
+  const maxLen = Math.max(...Object.keys(tokens).map(k=>k.length));
+  const lines = Object.entries(tokens)
+    .filter(([k,v])=>v&&v!=='NR')
+    .map(([k,v])=>`${k.padEnd(maxLen+2)}→   ${v}`);
+
+  const table = `TABLE DE SUBSTITUTION — CTRL+H dans Word
+Généré le ${new Date().toLocaleDateString('fr-FR')} — HK Avenir Immobilier
+
+Pour chaque ligne : dans Word, faites Ctrl+H
+  Rechercher :   la valeur de la colonne gauche (ex: [CLIENT_1])
+  Remplacer par: la valeur de la colonne droite (ex: Mme DUPONT Claire)
+Puis cliquez "Remplacer tout".
+
+${'─'.repeat(60)}
+TOKEN                    →   VALEUR RÉELLE
+${'─'.repeat(60)}
+${lines.join('\n')}
+${'─'.repeat(60)}
+
+Ordre recommandé : commencer par [CLIENT_1] et [CLIENT_2]
+puis [NOM_1], [NOM_2], puis les enfants, puis emails et tél.`;
+
+  // Store and display
+  window._prompt = prompt;
+  window._table  = table;
+
+  $('output-prompt').textContent = prompt;
+  $('output-table').textContent  = table;
+  $('step1').style.display = 'block';
+  $('step2').style.display = 'none';
+  $('step-tabs').style.display = 'block';
+  $('btn-table').disabled = false;
+  showStep(1);
+  $('step1').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function showStep(n) {
+  $('step1').style.display = n===1 ? 'block' : 'none';
+  $('step2').style.display = n===2 ? 'block' : 'none';
+  if($('tab1')) $('tab1').style.background = n===1 ? 'var(--blue-light)' : '';
+  if($('tab2')) $('tab2').style.background = n===2 ? 'var(--blue-light)' : '';
+}
+
+function copyText(key, btnId) {
+  navigator.clipboard.writeText(window[key]||'').then(()=>{
+    const btn = $(btnId);
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copié !';
+    btn.style.background = 'var(--green)';
+    setTimeout(()=>{ btn.textContent=orig; btn.style.background=''; },2500);
+  });
+}
+
+// ─── RENDER ENGINE ───────────────────────────────────────────────────────────
+function rerender(id) {
+  const el = $(id);
+  if(!el) return;
+  if(id==='enf-list') {
+    el.innerHTML = D.enfants.length ? D.enfants.map((e,i)=>`
+      <div class="item-card">
+        <div class="item-header">
+          <span class="item-label">Enfant / personne ${i+1}</span>
+          <button class="btn-danger-ghost" onclick="D.enfants.splice(${i},1);rerender('enf-list')">Retirer</button>
+        </div>
+        <div class="row3">
+          <div class="field"><label>Nom & prénom</label><input value="${e.nom}" oninput="D.enfants[${i}].nom=this.value" placeholder="BON Valentin"/></div>
+          <div class="field"><label>Date de naissance</label><input type="date" value="${e.nais}" oninput="D.enfants[${i}].nais=this.value"/></div>
+          <div class="field"><label>Lien</label><select onchange="D.enfants[${i}].lien=this.value">
+            <option value="enfant_d1" ${e.lien==='enfant_d1'?'selected':''}>Enfant décl. 1</option>
+            <option value="enfant_d2" ${e.lien==='enfant_d2'?'selected':''}>Enfant décl. 2</option>
+            <option value="commun" ${e.lien==='commun'?'selected':''}>Enfant commun</option>
+            <option value="autre" ${e.lien==='autre'?'selected':''}>Autre</option>
+          </select></div>
+        </div>
+      </div>`).join('') : '<p style="font-size:13px;color:var(--gray-400);text-align:center;padding:8px 0">Aucun enfant ajouté</p>';
+  }
+  if(id==='biens-list') el.innerHTML = sectionImmo().match(/<div id="biens-list">([\s\S]*?)<\/div>/)?.[1]||'';
+  if(id==='plac-list') el.innerHTML = sectionFinancier().match(/<div id="plac-list">([\s\S]*?)<\/div>/)?.[1]||'';
+  if(id==='cred-list') el.innerHTML = sectionCredits().match(/<div id="cred-list">([\s\S]*?)<\/div>/)?.[1]||'';
+  if(id==='kpi-immo'||id==='kpi-fin'||id==='kpi-cred') render();
+}
+
+function renderSidebar() {
+  $('sidebar-nav').innerHTML = STEPS.map((s,i)=>`
+    <div class="nav-item ${i===currentStep?'active':''} ${i<currentStep?'done':''}" onclick="goTo(${i})">
+      <span class="nav-icon">${s.icon}</span>
+      <span>${s.label}</span>
+      ${i<currentStep?'<span class="nav-check">✓</span>':''}
+    </div>`).join('');
+}
+
+function renderMain() {
+  const s = STEPS[currentStep];
+  let html = '';
+  if(s.id==='famille') html = sectionFamille();
+  else if(s.id==='revenus') html = sectionRevenus();
+  else if(s.id==='immo') html = sectionImmo();
+  else if(s.id==='financier') html = sectionFinancier();
+  else if(s.id==='credits') html = sectionCredits();
+  else if(s.id==='prevoyance') html = sectionPrevoyance();
+  else if(s.id==='objectifs') html = sectionObjectifs();
+  else if(s.id==='export') html = sectionExport();
+
+  $('main-content').innerHTML = html + `
+    <div class="nav-bottom">
+      ${currentStep>0?`<button class="btn" onclick="goTo(${currentStep-1})">← Précédent</button>`:'<span></span>'}
+      <span class="nav-steps">${currentStep+1} / ${STEPS.length}</span>
+      ${currentStep<STEPS.length-1?`<button class="btn btn-primary" onclick="goTo(${currentStep+1})">Suivant →</button>`:'<span></span>'}
+    </div>`;
+}
+
+function render() {
+  renderSidebar();
+  renderMain();
+  window.scrollTo(0,0);
+}
+
+function goTo(i) {
+  currentStep = i;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
